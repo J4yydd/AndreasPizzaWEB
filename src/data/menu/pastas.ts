@@ -1,0 +1,40 @@
+import type { SimpleMenuProduct } from '@/types/menu';
+
+export const pastas: readonly SimpleMenuProduct[] = [
+  {
+    kind: 'simple',
+    id: 'spagueti-italiano',
+    name: 'Spagueti Italiano',
+    categoryId: 'pastas',
+    ingredients: ['Salsa de tomate', 'carne molida', 'queso parmesano'],
+    notes: ['Acompañado de un pan de ajo.'],
+    price: 90,
+    currency: 'MXN',
+    active: true,
+    displayOrder: 1,
+  },
+  {
+    kind: 'simple',
+    id: 'spagueti-andreas',
+    name: "Spagueti a la Andrea's",
+    categoryId: 'pastas',
+    ingredients: ['Champiñón', 'tocino', 'queso gratinado', 'carne ranchera', 'chile triturado'],
+    notes: ['Acompañado de un pan de ajo.'],
+    price: 95,
+    currency: 'MXN',
+    active: true,
+    displayOrder: 2,
+  },
+  {
+    kind: 'simple',
+    id: 'lasagna',
+    name: 'Lasagna',
+    categoryId: 'pastas',
+    description: 'Pasta realizada artesanalmente con salsa de tomate, carne molida y queso gratinado.',
+    notes: ['Acompañada de un pan de ajo y ensalada.'],
+    price: 125,
+    currency: 'MXN',
+    active: true,
+    displayOrder: 3,
+  },
+];

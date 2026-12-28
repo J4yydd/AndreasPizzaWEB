@@ -1,0 +1,54 @@
+---
+import type { ButtonSize } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  label: string;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  size?: Exclude<ButtonSize, 'lg'>;
+  class?: string;
+}
+
+const {
+  label,
+  href,
+  type = 'button',
+  disabled = false,
+  size = 'md',
+  class: className,
+} = Astro.props;
+
+const isLink = typeof href === 'string' && href.length > 0;
+const classes = cn(
+  'inline-flex items-center justify-center rounded-md border border-border bg-transparent text-text-primary',
+  'transition-[color,background-color,border-color,opacity] duration-normal ease-editorial',
+  'hover:border-primary hover:bg-surface hover:text-primary',
+  'active:border-primary active:text-primary',
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+  size === 'sm' && 'size-9',
+  size === 'md' && 'size-11',
+  disabled && 'pointer-events-none cursor-not-allowed opacity-45',
+  className,
+);
+---
+
+{
+  isLink ? (
+    <a
+      class={classes}
+      href={disabled ? undefined : href}
+      aria-label={label}
+      aria-disabled={disabled ? 'true' : undefined}
+      role={disabled ? 'link' : undefined}
+      tabindex={disabled ? -1 : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} type={type} aria-label={label} disabled={disabled}>
+      <slot />
+    </button>
+  )
+}

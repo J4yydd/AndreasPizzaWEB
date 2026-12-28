@@ -1,0 +1,23 @@
+---
+import type { BadgeVariant } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  variant?: BadgeVariant;
+  class?: string;
+}
+
+const { variant = 'outline', class: className } = Astro.props;
+---
+
+<span
+  class={cn(
+    'inline-flex items-center rounded-sm px-2.5 py-1 font-sans text-caption font-medium tracking-label',
+    variant === 'gold' && 'bg-primary text-on-primary',
+    variant === 'outline' && 'border border-border text-text-secondary',
+    variant === 'subtle' && 'bg-surface-elevated text-text-secondary',
+    className,
+  )}
+>
+  <slot />
+</span>

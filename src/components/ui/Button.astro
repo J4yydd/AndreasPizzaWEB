@@ -1,0 +1,58 @@
+---
+import type { ButtonSize, ButtonVariant } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  class: className,
+} = Astro.props;
+
+const isLink = typeof href === 'string' && href.length > 0;
+const classes = cn(
+  'inline-flex items-center justify-center gap-2 font-sans font-medium no-underline',
+  'transition-[color,background-color,border-color,opacity,text-decoration-thickness] duration-normal ease-editorial',
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+  size === 'sm' && 'px-4 py-2 text-small tracking-button',
+  size === 'md' && 'px-5 py-3 text-body tracking-button',
+  size === 'lg' && 'px-6 py-3.5 text-body-lg tracking-button',
+  variant === 'primary' &&
+    'rounded-md bg-primary text-on-primary hover:bg-primary-hover active:bg-primary',
+  variant === 'secondary' &&
+    'rounded-md border border-border bg-transparent text-text-primary hover:border-primary hover:text-primary active:border-primary active:text-primary',
+  variant === 'text' &&
+    'rounded-sm px-0 py-1 text-text-primary underline decoration-primary decoration-1 underline-offset-[0.28em] hover:text-primary hover:decoration-2 active:text-primary',
+  disabled && 'pointer-events-none cursor-not-allowed opacity-45',
+  className,
+);
+---
+
+{
+  isLink ? (
+    <a
+      class={classes}
+      href={disabled ? undefined : href}
+      aria-disabled={disabled ? 'true' : undefined}
+      role={disabled ? 'link' : undefined}
+      tabindex={disabled ? -1 : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} type={type} disabled={disabled}>
+      <slot />
+    </button>
+  )
+}

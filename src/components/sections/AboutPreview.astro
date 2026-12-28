@@ -1,0 +1,47 @@
+---
+import AboutMedia from '@/components/about/AboutMedia.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Divider from '@/components/ui/Divider.astro';
+import Section from '@/components/ui/Section.astro';
+import { aboutContent } from '@/data/about';
+
+const { preview } = aboutContent;
+---
+
+<Section labelledBy="nosotros-preview" spacing="spacious">
+  <Container>
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+      <div class="order-2 lg:order-1">
+        <AboutMedia
+          image={preview.image}
+          variant="featured"
+          fallbackScript={preview.script}
+        />
+      </div>
+
+      <div
+        data-reveal
+        class="order-1 max-w-[28rem] lg:order-2 lg:justify-self-end lg:pt-4"
+      >
+        <p
+          class="m-0 font-script text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-none text-primary"
+        >
+          {preview.script}
+        </p>
+        <Divider variant="gold" class="mt-5 mb-6" />
+        <h2 id="nosotros-preview" class="m-0 max-w-[22ch]">
+          {preview.title}
+        </h2>
+        <p class="mt-6 mb-0 font-sans text-body-lg text-text-secondary">
+          {preview.description}
+        </p>
+        <p class="mt-8 mb-0">
+          <Button href={preview.action.href} variant="text">
+            {preview.action.label}
+          </Button>
+        </p>
+      </div>
+    </div>
+  </Container>
+</Section>

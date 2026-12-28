@@ -1,0 +1,39 @@
+---
+import GalleryGrid from '@/components/gallery/GalleryGrid.astro';
+import GalleryLightbox from '@/components/gallery/GalleryLightbox.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { galleryCopy } from '@/data/gallery';
+import { getFeaturedGalleryPhotos } from '@/utils/gallery';
+
+const featured = getFeaturedGalleryPhotos();
+---
+
+{
+  featured.length > 0 && (
+    <Section labelledBy="galeria-destacada" spacing="spacious">
+      <Container>
+        <div class="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <SectionHeading
+            id="galeria-destacada"
+            script={galleryCopy.previewScript}
+            title={galleryCopy.previewTitle}
+            description={galleryCopy.previewDescription}
+            as="h2"
+          />
+          <p class="m-0 shrink-0">
+            <Button href={galleryCopy.previewActionHref} variant="text">
+              {galleryCopy.previewActionLabel}
+            </Button>
+          </p>
+        </div>
+        <div class="mt-10">
+          <GalleryGrid photos={featured} variant="featured" />
+        </div>
+      </Container>
+      <GalleryLightbox enabled={featured.length > 0} />
+    </Section>
+  )
+}

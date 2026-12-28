@@ -1,0 +1,24 @@
+---
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+
+interface Props {
+  heading: string;
+  summary: string;
+}
+
+const { heading, summary } = Astro.props;
+---
+
+<Section labelledBy="page-heading">
+  <Container width="narrow">
+    <SectionHeading
+      id="page-heading"
+      kicker="Página provisional"
+      title={heading}
+      description={summary}
+      as="h1"
+    />
+  </Container>
+</Section>

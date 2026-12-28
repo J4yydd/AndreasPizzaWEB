@@ -1,0 +1,16 @@
+---
+import BrandLogo from '@/components/layout/BrandLogo.astro';
+import DesktopNavigation from '@/components/layout/DesktopNavigation.astro';
+import MobileNavigation from '@/components/layout/MobileNavigation.astro';
+import Container from '@/components/ui/Container.astro';
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-background">
+  <Container>
+    <div class="flex h-[4.5rem] items-center justify-between lg:h-[5.75rem]">
+      <BrandLogo />
+      <DesktopNavigation />
+      <MobileNavigation />
+    </div>
+  </Container>
+</header>

@@ -1,0 +1,19 @@
+---
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { galleryCopy } from '@/data/gallery';
+---
+
+<Section spacing="compact" labelledBy="galeria-titulo">
+  <Container>
+    <SectionHeading
+      id="galeria-titulo"
+      script={galleryCopy.pageScript}
+      title={galleryCopy.pageHeading}
+      description={galleryCopy.pageDescription}
+      as="h1"
+    />
+    <slot />
+  </Container>
+</Section>

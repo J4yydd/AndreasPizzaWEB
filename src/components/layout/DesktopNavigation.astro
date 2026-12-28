@@ -1,0 +1,52 @@
+---
+import { navigation } from '@/data/navigation';
+import { cn } from '@/utils/cn';
+import { isActivePath } from '@/utils/url';
+
+const currentPath = Astro.url.pathname;
+---
+
+<nav class="hidden lg:block" aria-label="Principal">
+  <ul class="m-0 flex list-none items-center gap-7 p-0 xl:gap-9">
+    {
+      navigation.map((item) => {
+        const isCurrent = isActivePath(currentPath, item.href);
+        return (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              class={cn(
+                'nav-link relative inline-flex items-center py-2 font-sans text-small no-underline',
+                'tracking-[0.06em] text-text-primary',
+                'transition-colors duration-fast ease-standard',
+                'after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-primary after:scale-x-0 after:transition-transform after:duration-normal after:ease-editorial',
+                isCurrent && 'text-primary after:scale-x-100',
+                !isCurrent && 'active:text-primary',
+                item.emphasis && !isCurrent && 'font-medium',
+              )}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--color-primary);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+  }
+</style>

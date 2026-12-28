@@ -1,0 +1,22 @@
+---
+import type { DividerVariant } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  variant?: DividerVariant;
+  class?: string;
+}
+
+const { variant = 'neutral', class: className } = Astro.props;
+---
+
+<div
+  role="separator"
+  class={cn(
+    'h-px border-0',
+    variant === 'neutral' && 'w-full bg-border',
+    variant === 'gold' && 'w-12 bg-primary',
+    className,
+  )}
+>
+</div>

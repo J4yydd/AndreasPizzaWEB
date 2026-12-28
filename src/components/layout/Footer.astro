@@ -1,0 +1,145 @@
+---
+import BrandLogo from '@/components/layout/BrandLogo.astro';
+import Container from '@/components/ui/Container.astro';
+import Divider from '@/components/ui/Divider.astro';
+import { siteConfig } from '@/config/site';
+import { getTelHref, getWhatsAppHref } from '@/utils/contact';
+import { cn } from '@/utils/cn';
+import { isActivePath } from '@/utils/url';
+
+const currentPath = Astro.url.pathname;
+const year = new Date().getFullYear();
+const telHref = getTelHref();
+const whatsappHref = getWhatsAppHref();
+const { location, social, hours } = siteConfig;
+
+const exploreOrder = ['/', '/menu', '/promociones', '/nosotros', '/galeria', '/contacto'] as const;
+const explore = exploreOrder
+  .map((href) => siteConfig.navigation.find((item) => item.href === href))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+const visit = [
+  location.displayAddress
+    ? { label: 'Dirección', href: '/contacto#direccion' }
+    : undefined,
+  hours.length > 0 ? { label: 'Horarios', href: '/contacto#horario' } : undefined,
+  telHref ? { label: 'Teléfono', href: telHref } : undefined,
+  whatsappHref
+    ? { label: 'WhatsApp', href: whatsappHref, external: true }
+    : undefined,
+  location.googleMapsUrl
+    ? { label: 'Cómo llegar', href: location.googleMapsUrl, external: true }
+    : undefined,
+].filter((item): item is { label: string; href: string; external?: boolean } => Boolean(item));
+
+const follow = [
+  social.facebook ? { label: 'Facebook', href: social.facebook } : undefined,
+  social.instagram ? { label: 'Instagram', href: social.instagram } : undefined,
+].filter((item): item is { label: string; href: string } => Boolean(item));
+
+const locality = [location.displayLocality, location.addressRegion, 'México']
+  .filter(Boolean)
+  .join(', ');
+
+const linkClass =
+  'font-sans text-small text-text-primary no-underline decoration-primary underline-offset-[0.28em] transition-[color,text-decoration-color] duration-fast ease-standard hover:text-primary hover:underline active:text-primary';
+const headingClass = 'm-0 font-sans text-caption font-medium tracking-label text-primary';
+---
+
+<footer class="mt-auto border-t border-border bg-background">
+  <Container>
+    <div class="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:py-20">
+      <div>
+        <BrandLogo variant="official" />
+        <p class="mt-6 mb-0 max-w-[16rem] font-sans text-small text-text-secondary">
+          Un sabor para compartir.
+        </p>
+      </div>
+
+      <nav aria-labelledby="footer-explora">
+        <p id="footer-explora" class={headingClass}>
+          Explora
+        </p>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-2.5 p-0">
+          {
+            explore.map((item) => {
+              const isCurrent = isActivePath(currentPath, item.href);
+              return (
+                <li>
+                  <a
+                    class={cn(linkClass, isCurrent && 'text-primary')}
+                    href={item.href}
+                    aria-current={isCurrent ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      {
+        visit.length > 0 && (
+          <nav aria-labelledby="footer-visitanos">
+            <p id="footer-visitanos" class={headingClass}>
+              Visítanos
+            </p>
+            <ul class="mt-5 mb-0 flex list-none flex-col gap-2.5 p-0">
+              {visit.map((item) => (
+                <li>
+                  <a
+                    class={linkClass}
+                    href={item.href}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                    target={item.external ? '_blank' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      {
+        follow.length > 0 && (
+          <nav aria-labelledby="footer-siguenos">
+            <p id="footer-siguenos" class={headingClass}>
+              Síguenos
+            </p>
+            <ul class="mt-5 mb-0 flex list-none flex-col gap-2.5 p-0">
+              {follow.map((item) => (
+                <li>
+                  <a
+                    class={linkClass}
+                    href={item.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+
+    <Divider variant="neutral" />
+
+    <div class="flex flex-col gap-3 py-8">
+      <p class="m-0 font-sans text-small text-text-secondary">
+        © {year} {siteConfig.legalName}. Todos los derechos reservados.
+      </p>
+      {
+        locality && (
+          <p class="m-0 font-sans text-small text-text-secondary">{locality}.</p>
+        )
+      }
+    </div>
+  </Container>
+</footer>

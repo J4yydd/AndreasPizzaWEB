@@ -1,0 +1,57 @@
+---
+import { getImage } from 'astro:assets';
+import BusinessHours from '@/components/contact/BusinessHours.astro';
+import ContactDetails from '@/components/contact/ContactDetails.astro';
+import LocationMap from '@/components/contact/LocationMap.astro';
+import Container from '@/components/ui/Container.astro';
+import Divider from '@/components/ui/Divider.astro';
+import Section from '@/components/ui/Section.astro';
+import { siteConfig } from '@/config/site';
+import { provisionalPages } from '@/data/pages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBrandLogo } from '@/utils/brand-assets';
+import { buildRestaurantJsonLd } from '@/utils/seo';
+
+const page = provisionalPages.contact;
+const brandLogo = getBrandLogo();
+const logoOptimized =
+  brandLogo && siteConfig.siteUrl
+    ? await getImage({ src: brandLogo, width: 512, format: 'webp', quality: 82 })
+    : undefined;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  canonicalPath="/contacto"
+  jsonLd={buildRestaurantJsonLd({ logoUrl: logoOptimized?.src })}
+>
+  <Section labelledBy="contacto-titulo" spacing="compact">
+    <Container width="narrow">
+      <div data-reveal>
+      <p class="m-0 font-script text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-none text-primary">
+        Visítanos
+      </p>
+      <Divider variant="gold" class="mt-5 mb-6" />
+      <h1 id="contacto-titulo" class="m-0">
+        {page.heading}
+      </h1>
+      <p id="direccion" class="mt-6 mb-0 font-sans text-body-lg text-text-secondary">
+        {siteConfig.location.displayAddress}
+      </p>
+      </div>
+    </Container>
+  </Section>
+
+  <Section spacing="compact">
+    <Container>
+      <div class="grid items-stretch gap-10 border-t border-border pt-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] lg:gap-12">
+        <div class="flex flex-col gap-10">
+          <BusinessHours />
+          <ContactDetails showAddress={false} />
+        </div>
+        <LocationMap />
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>

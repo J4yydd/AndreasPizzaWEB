@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import AboutMedia from '@/components/about/AboutMedia.astro';
+import AboutNarrative from '@/components/about/AboutNarrative.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Divider from '@/components/ui/Divider.astro';
+import Section from '@/components/ui/Section.astro';
+import { aboutContent } from '@/data/about';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { isAboutNarrativeVisible } from '@/utils/about';
+import { getBrandLogo } from '@/utils/brand-assets';
+
+const { page, preview, brand } = aboutContent;
+const officialLogo = getBrandLogo();
+const history = isAboutNarrativeVisible(page.history) ? page.history : undefined;
+const gastronomy = isAboutNarrativeVisible(page.gastronomy) ? page.gastronomy : undefined;
+const space = isAboutNarrativeVisible(page.space) ? page.space : undefined;
+const kitchen = isAboutNarrativeVisible(page.kitchen) ? page.kitchen : undefined;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  canonicalPath="/nosotros"
+>
+  <Section labelledBy="nosotros-titulo" spacing="compact">
+    <Container width="narrow">
+      <div data-reveal>
+      {
+        page.intro.script && (
+          <p class="m-0 font-script text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-none text-primary">
+            {page.intro.script}
+          </p>
+        )
+      }
+      <Divider variant="gold" class="mt-5 mb-6" />
+      <h1 id="nosotros-titulo" class="m-0">
+        {page.heading}
+      </h1>
+      <p class="mt-6 mb-0 font-sans text-body-lg text-text-secondary">
+        {page.intro.body}
+      </p>
+      </div>
+      {
+        officialLogo && (
+          <div class="mt-10 max-w-[18rem]" data-reveal>
+            <Image
+              src={officialLogo}
+              alt={brand.logoFile ? "Logotipo de Andrea's Pizza & Pasta" : "Andrea's Pizza & Pasta"}
+              widths={[320, 480, 640]}
+              sizes="288px"
+              quality={82}
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-full object-contain"
+            />
+          </div>
+        )
+      }
+    </Container>
+  </Section>
+
+  {
+    preview.image && (
+      <Section spacing="compact">
+        <Container>
+          <AboutMedia image={preview.image} variant="featured" />
+        </Container>
+      </Section>
+    )
+  }
+
+  {history && <AboutNarrative block={history} headingId="nosotros-historia" />}
+  {gastronomy && <AboutNarrative block={gastronomy} headingId="nosotros-carta" />}
+  {space && <AboutNarrative block={space} headingId="nosotros-espacio" />}
+  {kitchen && <AboutNarrative block={kitchen} headingId="nosotros-cocina" />}
+
+  {
+    page.quote && (
+      <Section spacing="compact">
+        <Container width="narrow">
+          <blockquote data-reveal class="m-0 border-l-2 border-primary pl-6">
+            <p class="m-0 font-display text-h3 text-text-primary">{page.quote}</p>
+          </blockquote>
+        </Container>
+      </Section>
+    )
+  }
+
+  <Section labelledBy="nosotros-cierre" spacing="compact">
+    <Container>
+      <div
+        data-reveal
+        class="border-t border-border pt-12 lg:grid lg:grid-cols-12 lg:items-end lg:gap-16"
+      >
+        <div class="lg:col-span-7">
+          <h2 id="nosotros-cierre" class="m-0">
+            {page.closing.title}
+          </h2>
+          <p class="mt-4 mb-0 max-w-[36rem] font-sans text-body-lg text-text-secondary">
+            {page.closing.body}
+          </p>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 lg:col-span-5 lg:mt-0 lg:justify-end">
+          <Button href={page.closing.primaryAction.href}>
+            {page.closing.primaryAction.label}
+          </Button>
+          <Button href={page.closing.secondaryAction.href} variant="text">
+            {page.closing.secondaryAction.label}
+          </Button>
+        </div>
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>

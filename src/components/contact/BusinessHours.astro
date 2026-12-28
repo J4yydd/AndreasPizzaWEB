@@ -1,0 +1,54 @@
+---
+import { getEditorialHours } from '@/utils/hours';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const { headingLevel: Heading = 'h2', class: className } = Astro.props;
+const groups = getEditorialHours();
+---
+
+<div class={cn(className)}>
+  <Heading id="horario" class="m-0">Horario</Heading>
+  <p
+    class="mt-3 mb-0 min-h-[1.5rem] font-sans text-small tracking-label text-text-secondary"
+    data-open-status
+    aria-live="polite"
+  >
+  </p>
+  <dl class="mt-6 mb-0 grid gap-5">
+    {
+      groups.map((group) => (
+        <div>
+          <dt class="font-display text-body font-semibold text-text-primary">{group.title}</dt>
+          <dd class="m-0 mt-1 font-sans text-body text-text-secondary">{group.detail}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<script>
+  import { getOpenStatus } from '@/utils/hours';
+
+  function bindOpenStatus() {
+    const status = getOpenStatus();
+
+    document.querySelectorAll('[data-open-status]').forEach((node) => {
+      if (!(node instanceof HTMLElement) || node.dataset.bound === 'true') {
+        return;
+      }
+
+      node.dataset.bound = 'true';
+      node.dataset.open = status.open ? 'true' : 'false';
+      node.textContent = status.label;
+      node.classList.toggle('text-primary', status.open);
+      node.classList.toggle('text-text-secondary', !status.open);
+    });
+  }
+
+  bindOpenStatus();
+</script>

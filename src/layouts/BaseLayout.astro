@@ -1,0 +1,31 @@
+---
+import Footer from '@/components/layout/Footer.astro';
+import Navbar from '@/components/layout/Navbar.astro';
+import SkipLink from '@/components/layout/SkipLink.astro';
+import Seo from '@/components/seo/Seo.astro';
+import { siteConfig } from '@/config/site';
+import '@/styles/global.css';
+import type { PageSeo } from '@/types/seo';
+
+interface Props extends PageSeo {}
+
+const { title, description, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.locale}>
+  <head>
+    <Seo title={title} description={description} {...seo} />
+  </head>
+  <body>
+    <SkipLink />
+    <Navbar />
+    <main id="contenido-principal">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '@/scripts/reveal';
+    </script>
+  </body>
+</html>

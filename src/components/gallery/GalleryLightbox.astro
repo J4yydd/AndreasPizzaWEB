@@ -1,0 +1,190 @@
+---
+import { ChevronLeft, ChevronRight, X } from '@lucide/astro';
+import { galleryCopy } from '@/data/gallery';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  enabled: boolean;
+}
+
+const { enabled } = Astro.props;
+
+const controlClass = cn(
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border bg-transparent text-text-primary',
+  'transition-[color,border-color] duration-fast ease-standard hover:border-primary hover:text-primary',
+);
+---
+
+{
+  enabled && (
+    <dialog
+      data-gallery-lightbox
+      class="gallery-lightbox m-auto w-[min(96vw,72rem)] max-w-none border border-border bg-background p-0 text-text-primary"
+      aria-label={galleryCopy.lightboxLabel}
+    >
+      <div class="relative flex min-h-[min(90vh,40rem)] flex-col">
+        <div class="absolute top-3 right-3 z-10">
+          <button type="button" class={controlClass} data-gallery-close aria-label={galleryCopy.closeLabel}>
+            <X size={20} stroke-width={1.5} aria-hidden="true" />
+          </button>
+        </div>
+        <div class="flex flex-1 items-center gap-1 px-2 py-14 sm:gap-2 sm:px-4">
+          <button
+            type="button"
+            class={controlClass}
+            data-gallery-prev
+            aria-label={galleryCopy.previousLabel}
+          >
+            <ChevronLeft size={22} stroke-width={1.5} aria-hidden="true" />
+          </button>
+          <figure class="m-0 flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center">
+            <img
+              data-gallery-full
+              alt=""
+              class="max-h-[min(72vh,46rem)] max-w-full object-contain"
+            />
+            <figcaption
+              data-gallery-caption
+              class="mt-4 max-w-[40rem] px-4 text-center font-sans text-small text-text-secondary"
+            ></figcaption>
+          </figure>
+          <button
+            type="button"
+            class={controlClass}
+            data-gallery-next
+            aria-label={galleryCopy.nextLabel}
+          >
+            <ChevronRight size={22} stroke-width={1.5} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+{
+  enabled && (
+    <style is:global>
+      dialog.gallery-lightbox::backdrop {
+        background: rgb(8 8 8 / 0.92);
+      }
+
+      dialog.gallery-lightbox {
+        opacity: 0;
+        transition:
+          opacity var(--duration-normal) var(--ease-editorial),
+          overlay var(--duration-normal) var(--ease-editorial) allow-discrete,
+          display var(--duration-normal) var(--ease-editorial) allow-discrete;
+      }
+
+      dialog.gallery-lightbox[open] {
+        opacity: 1;
+      }
+
+      @starting-style {
+        dialog.gallery-lightbox[open] {
+          opacity: 0;
+        }
+      }
+    </style>
+    <script>
+      function bindGalleryLightbox() {
+        const dialog = document.querySelector('[data-gallery-lightbox]');
+        if (!(dialog instanceof HTMLDialogElement)) {
+          return;
+        }
+
+        const image = dialog.querySelector('[data-gallery-full]');
+        const caption = dialog.querySelector('[data-gallery-caption]');
+        const closeButton = dialog.querySelector('[data-gallery-close]');
+        const prevButton = dialog.querySelector('[data-gallery-prev]');
+        const nextButton = dialog.querySelector('[data-gallery-next]');
+        const triggers = [...document.querySelectorAll('[data-gallery-open]')];
+
+        if (
+          !(image instanceof HTMLImageElement) ||
+          !(caption instanceof HTMLElement) ||
+          triggers.length === 0
+        ) {
+          return;
+        }
+
+        let index = 0;
+        let lastFocus: HTMLElement | null = null;
+
+        const show = (nextIndex: number) => {
+          index = (nextIndex + triggers.length) % triggers.length;
+          const trigger = triggers[index];
+          if (!(trigger instanceof HTMLElement)) {
+            return;
+          }
+
+          image.src = trigger.dataset.gallerySrc ?? '';
+          image.alt = trigger.dataset.galleryAlt ?? '';
+          const width = trigger.dataset.galleryWidth;
+          const height = trigger.dataset.galleryHeight;
+          if (width) {
+            image.width = Number(width);
+          }
+          if (height) {
+            image.height = Number(height);
+          }
+
+          const title = trigger.dataset.galleryTitle?.trim();
+          const text = trigger.dataset.galleryCaption?.trim();
+          caption.textContent = [title, text].filter(Boolean).join(' — ');
+          caption.hidden = caption.textContent.length === 0;
+
+          const many = triggers.length > 1;
+          if (prevButton instanceof HTMLButtonElement) {
+            prevButton.hidden = !many;
+          }
+          if (nextButton instanceof HTMLButtonElement) {
+            nextButton.hidden = !many;
+          }
+
+          lastFocus =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          if (!dialog.open) {
+            dialog.showModal();
+          }
+        };
+
+        triggers.forEach((trigger, triggerIndex) => {
+          trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            show(triggerIndex);
+          });
+        });
+
+        closeButton?.addEventListener('click', () => dialog.close());
+        prevButton?.addEventListener('click', () => show(index - 1));
+        nextButton?.addEventListener('click', () => show(index + 1));
+
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) {
+            dialog.close();
+          }
+        });
+
+        dialog.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            show(index + 1);
+          }
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            show(index - 1);
+          }
+        });
+
+        dialog.addEventListener('close', () => {
+          image.removeAttribute('src');
+          lastFocus?.focus();
+        });
+      }
+
+      bindGalleryLightbox();
+    </script>
+  )
+}

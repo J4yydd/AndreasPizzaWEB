@@ -1,0 +1,109 @@
+---
+import IngredientList from '@/components/menu/IngredientList.astro';
+import { sizeGroups } from '@/data/menu';
+import type { MenuProduct } from '@/types/menu';
+import { formatIngredientList, getPriceForSize } from '@/utils/menu';
+import { formatPrice } from '@/utils/money';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  product: MenuProduct;
+  hidePrices?: boolean;
+}
+
+const { product, hidePrices = false } = Astro.props;
+const ingredientText =
+  product.ingredients && product.ingredients.length > 0
+    ? formatIngredientList(product.ingredients)
+    : undefined;
+const sizes = product.kind === 'sized' ? sizeGroups[product.sizeGroup] : [];
+const isPizza = product.kind === 'sized' && product.sizeGroup === 'pizza';
+---
+
+<article class="min-w-0">
+  {
+    product.kind === 'simple' && (
+      <div class="flex items-baseline gap-3">
+        <h3 class="m-0 min-w-0 font-display text-[1.2rem] leading-h3 sm:text-h3">
+          {product.name}
+          {product.serving && (
+            <span class="ml-2 font-sans text-small font-normal tracking-normal text-text-secondary">
+              {product.serving}
+            </span>
+          )}
+        </h3>
+        <span class="mb-[0.35em] min-w-4 flex-1 border-b border-dotted border-border" aria-hidden="true"></span>
+        <p class="m-0 shrink-0 font-sans text-body font-medium tabular-nums text-primary">
+          {formatPrice(product.price, product.currency)}
+        </p>
+      </div>
+    )
+  }
+
+  {
+    product.kind === 'sized' && !hidePrices && (
+      <div>
+        <h3 class="m-0 font-display text-[1.2rem] leading-h3 sm:text-h3">{product.name}</h3>
+        <dl
+          class={cn(
+            'mt-4 mb-0 grid gap-x-4 gap-y-2',
+            isPizza ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-1 sm:grid-cols-2',
+          )}
+        >
+          {sizes.map((size) => {
+            const price = getPriceForSize(product, size.id);
+            return (
+              <div data-size={size.id} class="pizza-size-cell flex items-baseline justify-between gap-3">
+                <dt class="font-sans text-small text-text-secondary">{size.label}</dt>
+                <dd class="m-0 font-sans text-body font-medium tabular-nums text-primary">
+                  {typeof price === 'number' ? formatPrice(price, product.currency) : '—'}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    )
+  }
+
+  {
+    (product.kind === 'sized' && hidePrices) && (
+      <h3 class="m-0 font-display text-[1.2rem] leading-h3 sm:text-h3">{product.name}</h3>
+    )
+  }
+
+  {
+    product.kind === 'customizable' && (
+      <div>
+        {product.selectionNote && (
+          <p class="mt-0 mb-4 font-sans text-small text-text-secondary">{product.selectionNote}</p>
+        )}
+        <IngredientList groups={product.ingredientGroups} />
+      </div>
+    )
+  }
+
+  {
+    product.kind !== 'customizable' && product.description && (
+      <p class="mt-2 mb-0 font-sans text-small text-text-secondary">{product.description}</p>
+    )
+  }
+  {
+    ingredientText && (
+      <p class="mt-2 mb-0 font-sans text-small text-text-secondary">{ingredientText}</p>
+    )
+  }
+  {
+    product.varieties && product.varieties.length > 0 && (
+      <p class="mt-2 mb-0 font-sans text-small text-text-secondary">
+        <span class="text-text-primary">Variedades: </span>
+        {product.varieties.join(' · ')}
+      </p>
+    )
+  }
+  {
+    product.notes?.map((note) => (
+      <p class="mt-2 mb-0 font-sans text-small text-text-secondary">{note}</p>
+    ))
+  }
+</article>

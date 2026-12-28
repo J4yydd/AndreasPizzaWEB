@@ -1,0 +1,43 @@
+---
+import GalleryGrid from '@/components/gallery/GalleryGrid.astro';
+import GalleryHeader from '@/components/gallery/GalleryHeader.astro';
+import GalleryLightbox from '@/components/gallery/GalleryLightbox.astro';
+import GalleryNavigation from '@/components/gallery/GalleryNavigation.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import { galleryCopy } from '@/data/gallery';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedGalleryCategories, getVisibleGalleryPhotos } from '@/utils/gallery';
+
+const photos = getVisibleGalleryPhotos();
+const categories = getPublishedGalleryCategories();
+---
+
+<BaseLayout
+  title={galleryCopy.pageTitle}
+  description={galleryCopy.pageDescription}
+  canonicalPath="/galeria"
+>
+  <GalleryHeader>
+    <GalleryNavigation categories={categories} />
+  </GalleryHeader>
+
+  <Section spacing="compact">
+    <Container>
+      {
+        photos.length === 0 ? (
+          <div class="max-w-[36rem] border-t border-border pt-8">
+            <p class="m-0 font-display text-h3 text-text-primary">{galleryCopy.emptyTitle}</p>
+            <p class="mt-3 mb-0 font-sans text-body text-text-secondary">
+              {galleryCopy.emptyDescription}
+            </p>
+          </div>
+        ) : (
+          <GalleryGrid photos={photos} variant="page" />
+        )
+      }
+    </Container>
+  </Section>
+
+  <GalleryLightbox enabled={photos.length > 0} />
+</BaseLayout>

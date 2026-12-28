@@ -1,0 +1,86 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { featuredCategoryIds, menuCopy, sizeGroups } from '@/data/menu';
+import { getPublishedMenuCategories } from '@/utils/menu';
+import { formatPrice } from '@/utils/money';
+
+const published = getPublishedMenuCategories();
+const featured = featuredCategoryIds.flatMap((id) => {
+  const category = published.find((entry) => entry.id === id);
+  return category ? [category] : [];
+});
+
+function sampleLine(category: (typeof featured)[number]): string {
+  const preview = category.products.slice(0, 3);
+  if (preview.length === 0) {
+    return '';
+  }
+
+  if (preview.length === 1) {
+    const product = preview[0];
+    if (product?.kind === 'simple') {
+      return `${product.name} · ${formatPrice(product.price, product.currency)}`;
+    }
+    if (product?.kind === 'sized') {
+      const sizes = sizeGroups[product.sizeGroup];
+      return product.prices
+        .map((entry) => {
+          const label = sizes.find((size) => size.id === entry.sizeId)?.label ?? entry.sizeId;
+          return `${label} ${formatPrice(entry.price, product.currency)}`;
+        })
+        .join(' · ');
+    }
+    return product?.name ?? '';
+  }
+
+  return preview.map((product) => product.name).join(' · ');
+}
+---
+
+{
+  featured.length > 0 && (
+    <Section labelledBy="menu-destacado" background="surface">
+      <Container>
+        <div class="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <SectionHeading
+            id="menu-destacado"
+            script={menuCopy.featuredScript}
+            title={menuCopy.featuredTitle}
+            description={menuCopy.featuredDescription}
+            as="h2"
+          />
+          <p class="m-0 shrink-0">
+            <Button href={menuCopy.featuredActionHref} variant="text">
+              {menuCopy.featuredActionLabel}
+            </Button>
+          </p>
+        </div>
+
+        <ol
+          data-reveal
+          class="mt-12 mb-0 grid list-none grid-cols-1 gap-x-12 gap-y-0 p-0 sm:grid-cols-2 xl:grid-cols-3"
+        >
+          {featured.map((category, index) => (
+            <li class="border-t border-border py-8">
+              <a
+                href={`/menu#${category.id}`}
+                class="group block text-text-primary no-underline"
+              >
+                <p class="m-0 font-sans text-caption tracking-label text-primary">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <h3 class="mt-3 mb-0 font-display text-h3 transition-colors duration-fast ease-standard group-hover:text-primary">
+                  {category.name}
+                </h3>
+                <p class="mt-3 mb-0 font-sans text-small text-text-secondary">{sampleLine(category)}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </Section>
+  )
+}

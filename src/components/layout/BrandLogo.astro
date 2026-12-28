@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import { siteConfig } from '@/config/site';
+import { getBrandLogo } from '@/utils/brand-assets';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  class?: string;
+  variant?: 'wordmark' | 'official';
+}
+
+const { class: className, variant = 'wordmark' } = Astro.props;
+const { width, height, alt } = siteConfig.logo;
+const official = getBrandLogo();
+const showOfficial = variant === 'official' && Boolean(official);
+---
+
+<a
+  href="/"
+  class={cn(
+    'inline-flex shrink-0 items-center no-underline text-text-primary',
+    'transition-opacity duration-fast ease-standard hover:opacity-80 active:opacity-70',
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+    className,
+  )}
+  aria-label={`${alt}, ir al inicio`}
+  style={showOfficial ? undefined : `width: ${width}px; height: ${height}px`}
+>
+  {
+    showOfficial && official ? (
+      <Image
+        src={official}
+        alt={alt}
+        widths={[280, 420, 640]}
+        sizes="(min-width: 1024px) 280px, 220px"
+        quality={82}
+        loading="lazy"
+        decoding="async"
+        class="h-auto w-[min(100%,17.5rem)] max-w-full object-contain object-left"
+      />
+    ) : (
+      <span class="flex h-full w-full flex-col justify-center">
+        <span
+          class="font-script text-[1.85rem] leading-none text-primary lg:text-[2.05rem]"
+          aria-hidden="true"
+        >
+          Andrea's
+        </span>
+        <span
+          class="mt-0.5 font-display text-[0.62rem] font-semibold tracking-[0.22em] text-text-primary lg:text-[0.68rem]"
+          aria-hidden="true"
+        >
+          PIZZA & PASTA
+        </span>
+      </span>
+    )
+  }
+</a>

@@ -1,0 +1,18 @@
+---
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { menuCopy } from '@/data/menu';
+---
+
+<Section spacing="compact" labelledBy="menu-titulo">
+  <Container>
+    <SectionHeading
+      id="menu-titulo"
+      script={menuCopy.headerScript}
+      title={menuCopy.headerTitle}
+      description={menuCopy.headerDescription}
+      as="h1"
+    />
+  </Container>
+</Section>

@@ -1,0 +1,11 @@
+/// <reference types="astro/client" />
+
+interface ImportMetaEnv {
+  readonly PUBLIC_SITE_URL?: string;
+  readonly PUBLIC_INDEXING_ENABLED?: string;
+  readonly PUBLIC_GOOGLE_SITE_VERIFICATION?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

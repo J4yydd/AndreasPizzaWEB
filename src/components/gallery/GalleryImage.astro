@@ -1,0 +1,80 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { GalleryPhoto } from '@/types/gallery';
+import { getGalleryImage } from '@/utils/gallery-image';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  photo: GalleryPhoto;
+  sizes: string;
+  widths?: number[];
+  layoutClass?: string;
+  priority?: boolean;
+  revealIndex?: number;
+}
+
+const {
+  photo,
+  sizes,
+  widths = [480, 800, 1200],
+  layoutClass,
+  priority = false,
+  revealIndex = 0,
+} = Astro.props;
+
+const meta = getGalleryImage(photo.file);
+const full = meta
+  ? await getImage({
+      src: meta,
+      width: Math.min(1920, meta.width),
+      format: 'webp',
+      quality: 82,
+    })
+  : undefined;
+
+const objectPosition = photo.focalPoint ?? 'center';
+---
+
+{
+  meta && full && (
+<figure
+  class={cn('photo-zoom relative m-0 h-full min-w-0 overflow-hidden bg-surface', layoutClass)}
+  data-gallery-category={photo.category}
+  data-reveal
+  data-reveal-index={String(Math.min(revealIndex, 4))}
+>
+  <a
+    href={full.src}
+    class="gallery-photo-link block size-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    aria-label={photo.title ? `${photo.title}. ${photo.alt}` : photo.alt}
+    data-gallery-open={photo.id}
+    data-gallery-src={full.src}
+    data-gallery-alt={photo.alt}
+    data-gallery-title={photo.title ?? ''}
+    data-gallery-caption={photo.caption ?? ''}
+    data-gallery-width={String(full.attributes.width ?? meta.width)}
+    data-gallery-height={String(full.attributes.height ?? meta.height)}
+  >
+    <Image
+      src={meta}
+      alt={photo.alt}
+      widths={widths}
+      sizes={sizes}
+      quality={78}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      class="size-full max-w-none object-cover"
+      style={`object-position: ${objectPosition}`}
+    />
+  </a>
+  {
+    (photo.title || photo.caption) && (
+      <figcaption class="sr-only">
+        {[photo.title, photo.caption].filter(Boolean).join('. ')}
+      </figcaption>
+    )
+  }
+</figure>
+  )
+}
+

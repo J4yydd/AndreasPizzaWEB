@@ -1,0 +1,69 @@
+---
+import type { MenuSize } from '@/types/menu';
+import { menuCopy } from '@/data/menu';
+
+interface Props {
+  sizes: readonly MenuSize[];
+  defaultSizeId?: string;
+}
+
+const { sizes, defaultSizeId = sizes[0]?.id } = Astro.props;
+---
+
+<fieldset class="m-0 min-w-0 border-0 p-0">
+  <legend class="mb-3 font-sans text-caption font-medium tracking-label text-primary">
+    {menuCopy.sizeSelectorLegend}
+  </legend>
+  <div class="flex flex-wrap gap-2" role="presentation">
+    {
+      sizes.map((size) => (
+        <label class="cursor-pointer">
+          <input
+            class="peer sr-only"
+            type="radio"
+            name="pizza-size"
+            value={size.id}
+            checked={size.id === defaultSizeId}
+          />
+          <span
+            class:list={[
+              'inline-flex min-h-11 items-center px-3 py-2 font-sans text-small tracking-button text-text-secondary',
+              'border-b border-transparent transition-colors duration-fast ease-standard',
+              'peer-checked:border-primary peer-checked:text-primary',
+              'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary',
+            ]}
+          >
+            {size.label}
+          </span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<script>
+  function bindPizzaSizeSelector(root: ParentNode) {
+    const menu = root.querySelector<HTMLElement>('[data-pizza-menu]');
+    if (!menu) {
+      return;
+    }
+
+    const apply = (sizeId: string) => {
+      menu.dataset.activeSize = sizeId;
+    };
+
+    menu.querySelectorAll<HTMLInputElement>('input[name="pizza-size"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (input.checked) {
+          apply(input.value);
+        }
+      });
+
+      if (input.checked) {
+        apply(input.value);
+      }
+    });
+  }
+
+  bindPizzaSizeSelector(document);
+</script>

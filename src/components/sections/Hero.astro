@@ -1,0 +1,101 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import HeroMedia from '@/components/sections/HeroMedia.astro';
+import Button from '@/components/ui/Button.astro';
+import Divider from '@/components/ui/Divider.astro';
+import Section from '@/components/ui/Section.astro';
+import { heroContent } from '@/data/hero';
+---
+
+<Section spacing="none" labelledBy="hero-title" class="overflow-x-clip">
+  <div
+    class="grid lg:h-[clamp(38.75rem,70vh,48.75rem)] lg:grid-cols-12"
+  >
+    <div
+      class="hero-copy flex flex-col justify-center px-[var(--gutter)] py-12 lg:col-span-5 lg:py-16 lg:pr-12 lg:pl-[max(var(--gutter),calc((100vw-var(--container-content))/2+var(--gutter)))]"
+    >
+      <div class="hero-intro">
+        <p
+          class="m-0 font-script text-[clamp(1.75rem,1.2rem+1.8vw,2.5rem)] leading-none text-primary"
+        >
+          {heroContent.kicker}
+        </p>
+        <Divider variant="gold" class="mt-5 mb-6" />
+      </div>
+      <h1
+        id="hero-title"
+        class="m-0 font-display text-display font-semibold leading-display tracking-display"
+      >
+        <span class="block">{heroContent.titleLines[0]}</span>
+        <span class="block">{heroContent.titleLines[1]}</span>
+      </h1>
+      <p class="mt-6 mb-0 max-w-[28rem] font-sans text-body-lg text-text-secondary">
+        {heroContent.description}
+      </p>
+      <div class="hero-actions mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Button href={heroContent.primaryAction.href} class="group">
+          {heroContent.primaryAction.label}
+          <ArrowRight
+            size={18}
+            stroke-width={1.75}
+            class="hero-action-icon"
+            aria-hidden="true"
+          />
+        </Button>
+        <Button href={heroContent.secondaryAction.href} variant="text">
+          {heroContent.secondaryAction.label}
+        </Button>
+      </div>
+    </div>
+
+    <div class="relative order-first min-h-0 lg:order-none lg:col-span-7">
+      <HeroMedia />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .hero-action-icon {
+    transition: transform var(--duration-fast) var(--ease-editorial);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > :nth-child(1) {
+      animation: hero-rise var(--duration-editorial) var(--ease-enter) both;
+    }
+
+    .hero-copy > :nth-child(2) {
+      animation: hero-rise var(--duration-editorial) var(--ease-enter) var(--motion-stagger) both;
+    }
+
+    .hero-copy > :nth-child(3) {
+      animation: hero-rise var(--duration-editorial) var(--ease-enter)
+        calc(var(--motion-stagger) * 2) both;
+    }
+
+    .hero-copy > :nth-child(4) {
+      animation: hero-rise var(--duration-editorial) var(--ease-enter)
+        calc(var(--motion-stagger) * 3) both;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-actions :global(.group:hover) .hero-action-icon {
+        transform: translateX(0.25rem);
+      }
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-translate-sm));
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

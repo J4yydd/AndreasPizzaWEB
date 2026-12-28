@@ -1,0 +1,65 @@
+---
+import type { HeadingAlign, HeadingLevel } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  kicker?: string;
+  title: string;
+  description?: string;
+  script?: string;
+  align?: HeadingAlign;
+  as?: HeadingLevel;
+  id?: string;
+  class?: string;
+}
+
+const {
+  kicker,
+  title,
+  description,
+  script,
+  align = 'left',
+  as: Tag = 'h2',
+  id,
+  class: className,
+} = Astro.props;
+
+const headingId = id ?? 'section-heading';
+---
+
+<header
+  data-reveal
+  class={cn(
+    'flex max-w-[42rem] flex-col gap-[var(--stack-md)]',
+    align === 'center' && 'mx-auto items-center text-center',
+    className,
+  )}
+>
+  {
+    script && (
+      <p
+        class="font-script text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-none text-primary"
+        aria-hidden="true"
+      >
+        {script}
+      </p>
+    )
+  }
+  {
+    kicker && (
+      <p class="m-0 font-sans text-caption font-medium tracking-label text-primary">
+        {kicker}
+      </p>
+    )
+  }
+  <Tag id={headingId} class="m-0">
+    {title}
+  </Tag>
+  {
+    description && (
+      <p class="m-0 max-w-[38rem] font-sans text-body-lg text-text-secondary">
+        {description}
+      </p>
+    )
+  }
+</header>

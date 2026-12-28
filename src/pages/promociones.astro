@@ -1,0 +1,60 @@
+---
+import PromotionCard from '@/components/promotions/PromotionCard.astro';
+import TwoPizzaPromotion from '@/components/promotions/TwoPizzaPromotion.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { promotions, promotionsCopy } from '@/data/promotions';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisiblePromotions, isSizedPricePromotion } from '@/utils/promotions';
+
+const visible = getVisiblePromotions(promotions);
+const sized = visible.filter(isSizedPricePromotion);
+const singles = visible.filter((promotion) => promotion.kind === 'single');
+---
+
+<BaseLayout
+  title={promotionsCopy.pageTitle}
+  description={promotionsCopy.pageDescription}
+  canonicalPath="/promociones"
+>
+  <Section labelledBy="promociones-titulo">
+    <Container>
+      <SectionHeading
+        id="promociones-titulo"
+        script={promotionsCopy.featuredScript}
+        title={promotionsCopy.pageHeading}
+        description={promotionsCopy.pageDescription}
+        as="h1"
+      />
+
+      {
+        visible.length === 0 ? (
+          <div class="mt-12 max-w-[36rem] border-t border-border pt-8">
+            <p class="m-0 font-display text-h3 text-text-primary">
+              {promotionsCopy.emptyTitle}
+            </p>
+            <p class="mt-3 mb-0 font-sans text-body text-text-secondary">
+              {promotionsCopy.emptyDescription}
+            </p>
+          </div>
+        ) : (
+          <div class="mt-12 flex flex-col gap-16">
+            {sized.map((promotion) => (
+              <TwoPizzaPromotion promotion={promotion} variant="page" headingLevel="h2" />
+            ))}
+            {singles.length > 0 && (
+              <ul class="m-0 grid list-none grid-cols-1 gap-12 p-0 md:grid-cols-2 md:gap-x-8 md:gap-y-14">
+                {singles.map((promotion, index) => (
+                  <li>
+                    <PromotionCard promotion={promotion} headingLevel="h2" revealIndex={index} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      }
+    </Container>
+  </Section>
+</BaseLayout>

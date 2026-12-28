@@ -1,0 +1,86 @@
+---
+import { pizzaSizes, menuCopy } from '@/data/menu';
+import {
+  extraIngredientSizePrices,
+  traditionalPizzaSizePrices,
+} from '@/data/menu/pizza-pricing';
+import { formatPrice } from '@/utils/money';
+
+interface Props {
+  caption: string;
+  individualLabel: string;
+  showExtras?: boolean;
+}
+
+const { caption, individualLabel, showExtras = true } = Astro.props;
+
+const extraBySize = new Map(
+  extraIngredientSizePrices.map((entry) => [entry.sizeId, entry.price]),
+);
+---
+
+<div class="mt-10 overflow-x-auto">
+  <table class="w-full min-w-[32rem] border-collapse text-left">
+    <caption class="mb-4 caption-top text-left font-sans text-small text-text-secondary">
+      {caption}
+    </caption>
+    <thead>
+      <tr class="border-b border-border">
+        <th
+          scope="col"
+          class="py-3 pr-4 font-sans text-caption font-medium tracking-label text-text-secondary"
+        >
+          Concepto
+        </th>
+        {
+          pizzaSizes.map((size) => (
+            <th
+              scope="col"
+              data-size={size.id}
+              class="pizza-size-cell px-2 py-3 text-right font-sans text-caption font-medium tracking-label text-text-secondary"
+            >
+              {size.label}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-b border-border">
+        <th scope="row" class="py-3 pr-4 font-display text-body font-semibold text-text-primary">
+          {individualLabel}
+        </th>
+        {
+          traditionalPizzaSizePrices.map((entry) => (
+            <td
+              data-size={entry.sizeId}
+              class="pizza-size-cell px-2 py-3 text-right font-sans text-small tabular-nums text-text-primary"
+            >
+              {formatPrice(entry.price, 'MXN')}
+            </td>
+          ))
+        }
+      </tr>
+      {
+        showExtras && (
+          <tr class="border-b border-border">
+            <th scope="row" class="py-3 pr-4 font-display text-body font-semibold text-text-primary">
+              {menuCopy.extraIngredientCaption}
+            </th>
+            {pizzaSizes.map((size) => {
+              const amount = extraBySize.get(size.id);
+              return (
+                <td
+                  data-size={size.id}
+                  class="pizza-size-cell px-2 py-3 text-right font-sans text-small tabular-nums text-text-primary"
+                >
+                  {typeof amount === 'number' ? formatPrice(amount, 'MXN') : '—'}
+                </td>
+              );
+            })}
+          </tr>
+        )
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,22 @@
+---
+import MenuCategory from '@/components/menu/MenuCategory.astro';
+import MenuCategoryNavigation from '@/components/menu/MenuCategoryNavigation.astro';
+import MenuHeader from '@/components/menu/MenuHeader.astro';
+import { menuCopy } from '@/data/menu';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedMenuCategories } from '@/utils/menu';
+import { buildMenuJsonLd } from '@/utils/seo';
+
+const categories = getPublishedMenuCategories();
+---
+
+<BaseLayout
+  title={menuCopy.pageTitle}
+  description={menuCopy.pageDescription}
+  canonicalPath="/menu"
+  jsonLd={buildMenuJsonLd(categories)}
+>
+  <MenuHeader />
+  <MenuCategoryNavigation categories={categories} />
+  {categories.map((category) => <MenuCategory category={category} />)}
+</BaseLayout>

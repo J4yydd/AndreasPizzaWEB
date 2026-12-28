@@ -1,0 +1,94 @@
+---
+import { galleryCopy } from '@/data/gallery';
+import type { GalleryCategoryDefinition } from '@/types/gallery';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  categories: readonly GalleryCategoryDefinition[];
+}
+
+const { categories } = Astro.props;
+const showFilters = categories.length > 1;
+---
+
+{
+  showFilters && (
+    <nav class="mt-8" aria-label="Categorías de la galería" data-gallery-nav>
+      <ul class="m-0 flex list-none gap-1 overflow-x-auto p-0 [scrollbar-width:thin]">
+        <li class="shrink-0">
+          <button
+            type="button"
+            class={cn(
+              'inline-flex min-h-11 items-center px-3 py-2 font-sans text-small tracking-button text-primary',
+              'border-b-2 border-primary',
+            )}
+            data-gallery-filter="todas"
+            aria-pressed="true"
+          >
+            {galleryCopy.filterAllLabel}
+          </button>
+        </li>
+        {categories.map((category) => (
+          <li class="shrink-0">
+            <button
+              type="button"
+              class={cn(
+                'inline-flex min-h-11 items-center px-3 py-2 font-sans text-small tracking-button text-text-secondary',
+                'border-b-2 border-transparent transition-colors duration-fast ease-standard hover:text-primary',
+              )}
+              data-gallery-filter={category.id}
+              aria-pressed="false"
+            >
+              {category.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+{
+  showFilters && (
+    <script>
+      function bindGalleryFilters() {
+        const nav = document.querySelector('[data-gallery-nav]');
+        if (!nav) {
+          return;
+        }
+
+        const buttons = [...nav.querySelectorAll('[data-gallery-filter]')];
+        const items = [...document.querySelectorAll('[data-gallery-category]')];
+
+        const setActive = (button: Element) => {
+          const category = button.getAttribute('data-gallery-filter');
+          buttons.forEach((entry) => {
+            const isActive = entry === button;
+            entry.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            entry.classList.toggle('text-primary', isActive);
+            entry.classList.toggle('border-primary', isActive);
+            entry.classList.toggle('text-text-secondary', !isActive);
+            entry.classList.toggle('border-transparent', !isActive);
+          });
+
+          items.forEach((item) => {
+            const match = category === 'todas' || item.getAttribute('data-gallery-category') === category;
+            if (item instanceof HTMLElement) {
+              item.hidden = !match;
+              const row = item.closest('li');
+              if (row instanceof HTMLElement) {
+                row.hidden = !match;
+              }
+            }
+          });
+        };
+
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => setActive(button));
+        });
+      }
+
+      bindGalleryFilters();
+    </script>
+  )
+}

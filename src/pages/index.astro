@@ -1,0 +1,51 @@
+---
+import { getImage } from 'astro:assets';
+import FeaturedMenu from '@/components/menu/FeaturedMenu.astro';
+import AboutPreview from '@/components/sections/AboutPreview.astro';
+import FeaturedPromotions from '@/components/sections/FeaturedPromotions.astro';
+import GalleryPreview from '@/components/sections/GalleryPreview.astro';
+import VisitPreview from '@/components/sections/VisitPreview.astro';
+import Hero from '@/components/sections/Hero.astro';
+import { siteConfig } from '@/config/site';
+import { heroContent } from '@/data/hero';
+import { provisionalPages } from '@/data/pages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBrandLogo } from '@/utils/brand-assets';
+import { getHeroImage } from '@/utils/hero-image';
+import { buildRestaurantJsonLd } from '@/utils/seo';
+
+const page = provisionalPages.home;
+const heroImage = getHeroImage();
+const brandLogo = getBrandLogo();
+const ogOptimized = heroImage
+  ? await getImage({ src: heroImage, width: 1200, format: 'webp', quality: 78 })
+  : undefined;
+const logoOptimized =
+  brandLogo && siteConfig.siteUrl
+    ? await getImage({ src: brandLogo, width: 512, format: 'webp', quality: 82 })
+    : undefined;
+---
+
+<BaseLayout
+  title={page.title}
+  description={heroContent.description}
+  canonicalPath="/"
+  jsonLd={buildRestaurantJsonLd({ logoUrl: logoOptimized?.src })}
+  ogImage={
+    ogOptimized
+      ? {
+          src: ogOptimized.src,
+          alt: heroContent.image.alt,
+          width: Number(ogOptimized.attributes.width),
+          height: Number(ogOptimized.attributes.height),
+        }
+      : undefined
+  }
+>
+  <Hero />
+  <FeaturedPromotions />
+  <FeaturedMenu />
+  <AboutPreview />
+  <GalleryPreview />
+  <VisitPreview />
+</BaseLayout>

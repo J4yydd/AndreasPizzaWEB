@@ -1,0 +1,94 @@
+---
+import PromotionCard from '@/components/promotions/PromotionCard.astro';
+import TwoPizzaPromotion from '@/components/promotions/TwoPizzaPromotion.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { promotions, promotionsCopy } from '@/data/promotions';
+import { getFeaturedPromotions, isSizedPricePromotion } from '@/utils/promotions';
+
+const featured = getFeaturedPromotions(promotions);
+const count = featured.length;
+const [primary, ...secondary] = featured;
+const sizedFeature =
+  count === 1 && primary && isSizedPricePromotion(primary) ? primary : undefined;
+---
+
+{
+  count > 0 && (
+<Section labelledBy="promociones-destacadas" background="default">
+  <Container>
+    {
+      sizedFeature ? (
+        <div class="flex flex-col gap-4">
+          <p class="m-0 font-script text-[1.75rem] leading-none text-primary">
+            {promotionsCopy.featuredScript}
+          </p>
+          <TwoPizzaPromotion
+            promotion={sizedFeature}
+            variant="featured"
+            headingLevel="h2"
+            headingId="promociones-destacadas"
+          />
+        </div>
+      ) : (
+        <>
+          <div class="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <SectionHeading
+              id="promociones-destacadas"
+              script={promotionsCopy.featuredScript}
+              title={promotionsCopy.featuredTitle}
+              description={promotionsCopy.featuredDescription}
+              as="h2"
+            />
+            <p class="m-0 shrink-0">
+              <Button href={promotionsCopy.featuredActionHref} variant="text">
+                {promotionsCopy.featuredActionLabel}
+              </Button>
+            </p>
+          </div>
+
+          {count === 1 && primary && (
+            <div class="mt-12">
+              <PromotionCard promotion={primary} variant="featured" headingLevel="h3" revealIndex={0} />
+            </div>
+          )}
+
+          {count === 2 && (
+            <div class="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
+              {featured.map((promotion, index) => (
+                <PromotionCard
+                  promotion={promotion}
+                  variant="standard"
+                  headingLevel="h3"
+                  revealIndex={index}
+                />
+              ))}
+            </div>
+          )}
+
+          {count >= 3 && primary && (
+            <div class="mt-12 grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+              <div class="lg:col-span-7">
+                <PromotionCard promotion={primary} variant="featured" headingLevel="h3" revealIndex={0} />
+              </div>
+              <div class="flex flex-col gap-8 lg:col-span-5">
+                {secondary.slice(0, 2).map((promotion, index) => (
+                  <PromotionCard
+                    promotion={promotion}
+                    variant="standard"
+                    headingLevel="h3"
+                    revealIndex={index + 1}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )
+    }
+  </Container>
+</Section>
+  )
+}

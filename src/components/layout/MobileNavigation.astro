@@ -1,0 +1,186 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { navigation } from '@/data/navigation';
+import { cn } from '@/utils/cn';
+import { isActivePath } from '@/utils/url';
+
+const currentPath = Astro.url.pathname;
+---
+
+<details id="mobile-navigation" class="mobile-nav lg:hidden">
+  <summary
+    class="flex size-11 cursor-pointer list-none items-center justify-center text-text-primary"
+    aria-controls="mobile-navigation-panel"
+    aria-expanded="false"
+  >
+    <span class="sr-only">Menú de navegación</span>
+    <Menu
+      class="mobile-nav-icon-open size-[22px]"
+      stroke-width={1.5}
+      aria-hidden="true"
+    />
+    <X
+      class="mobile-nav-icon-close size-[22px]"
+      stroke-width={1.5}
+      aria-hidden="true"
+    />
+  </summary>
+
+  <nav
+    id="mobile-navigation-panel"
+    class="absolute inset-x-0 top-full border-t border-border bg-background"
+    aria-label="Principal"
+  >
+    <ul class="m-0 list-none p-0">
+      {
+        navigation.map((item) => {
+          const isCurrent = isActivePath(currentPath, item.href);
+          return (
+            <li class="border-b border-border last:border-b-0">
+              <a
+                href={item.href}
+                aria-current={isCurrent ? 'page' : undefined}
+                class={cn(
+                  'flex min-h-12 items-center px-[var(--gutter)] py-4 font-sans text-body no-underline',
+                  'tracking-[0.04em] text-text-primary',
+                  'transition-colors duration-fast ease-standard',
+                  'active:text-primary',
+                  isCurrent && 'text-primary shadow-[inset_2px_0_0_0_var(--color-primary)]',
+                  item.emphasis && !isCurrent && 'font-medium',
+                )}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</details>
+
+<script>
+  const root = document.getElementById('mobile-navigation');
+  if (root instanceof HTMLDetailsElement) {
+    const summary = root.querySelector('summary');
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('a[href]')];
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+    const setExpanded = () => {
+      summary?.setAttribute('aria-expanded', root.open ? 'true' : 'false');
+      document.body.classList.toggle('nav-open', root.open && !desktopQuery.matches);
+    };
+
+    const closeMenu = (restoreFocus = false) => {
+      if (!root.open) {
+        return;
+      }
+      root.open = false;
+      if (restoreFocus) {
+        summary?.focus();
+      }
+    };
+
+    const getFocusable = () => {
+      const items: HTMLElement[] = [];
+      if (summary instanceof HTMLElement) {
+        items.push(summary);
+      }
+      items.push(...links);
+      return items;
+    };
+
+    root.addEventListener('toggle', () => {
+      setExpanded();
+      if (root.open) {
+        links[0]?.focus();
+      }
+    });
+
+    root.addEventListener('keydown', (event) => {
+      if (!root.open) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+
+      if (event.key !== 'Tab') {
+        return;
+      }
+
+      const focusable = getFocusable();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) {
+        return;
+      }
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        closeMenu();
+      });
+    });
+
+    const onViewportChange = (event: MediaQueryList | MediaQueryListEvent) => {
+      if (event.matches) {
+        closeMenu();
+      }
+    };
+
+    desktopQuery.addEventListener('change', onViewportChange);
+    setExpanded();
+  }
+</script>
+
+<style>
+  .mobile-nav > summary {
+    list-style: none;
+  }
+
+  .mobile-nav > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-nav-icon-close {
+    display: none;
+  }
+
+  .mobile-nav[open] .mobile-nav-icon-open {
+    display: none;
+  }
+
+  .mobile-nav[open] .mobile-nav-icon-close {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-nav[open] #mobile-navigation-panel {
+      animation: mobile-nav-in var(--duration-slow) var(--ease-enter);
+    }
+  }
+
+  @keyframes mobile-nav-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-translate-sm));
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import { heroContent } from '@/data/hero';
+import { getHeroImage } from '@/utils/hero-image';
+
+const image = getHeroImage();
+const isDev = import.meta.env.DEV;
+---
+
+<div class="hero-media relative isolate h-[min(22rem,58vw)] overflow-hidden bg-surface lg:h-full lg:min-h-full">
+  {
+    image ? (
+      <Image
+        src={image}
+        alt={heroContent.image.alt}
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        quality={80}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="hero-media-image absolute inset-0 size-full max-w-none object-cover object-[52%_62%]"
+      />
+    ) : (
+      <div
+        class="absolute inset-0 bg-surface"
+        aria-hidden="true"
+      >
+        <div class="absolute inset-5 border border-border"></div>
+        <div class="absolute bottom-5 left-5 h-px w-16 bg-primary"></div>
+        <div class="absolute bottom-5 left-5 h-16 w-px bg-primary"></div>
+        {
+          isDev && (
+            <p class="absolute bottom-8 left-10 m-0 max-w-[16rem] font-sans text-caption tracking-label text-text-secondary">
+              Fotografía pendiente · src/assets/images/hero/
+            </p>
+          )
+        }
+      </div>
+    )
+  }
+</div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--color-background);
+      opacity: 0.22;
+      animation: hero-veil var(--duration-editorial) var(--ease-enter) var(--motion-stagger)
+        forwards;
+    }
+  }
+
+  @keyframes hero-veil {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

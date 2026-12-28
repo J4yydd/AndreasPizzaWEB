@@ -1,0 +1,45 @@
+---
+import type { SectionBackground, SectionSpacing } from '@/types/ui';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  background?: SectionBackground;
+  spacing?: SectionSpacing;
+  id?: string;
+  class?: string;
+  labelledBy?: string;
+}
+
+const {
+  background = 'default',
+  spacing = 'normal',
+  id,
+  class: className,
+  labelledBy,
+} = Astro.props;
+
+const classes = cn(
+  background === 'surface' && 'bg-surface',
+  background === 'elevated' && 'bg-surface-elevated',
+  background === 'default' && 'bg-background',
+  className,
+);
+
+const padding =
+  spacing === 'none'
+    ? '0'
+    : spacing === 'compact'
+      ? 'var(--section-space-compact)'
+      : spacing === 'spacious'
+        ? 'var(--section-space-spacious)'
+        : 'var(--section-space)';
+---
+
+<section
+  id={id}
+  class={classes}
+  style={`padding-block: ${padding}`}
+  aria-labelledby={labelledBy}
+>
+  <slot />
+</section>

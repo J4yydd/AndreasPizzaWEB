@@ -1,0 +1,160 @@
+---
+import MenuItem from '@/components/menu/MenuItem.astro';
+import PizzaPriceTable from '@/components/menu/PizzaPriceTable.astro';
+import PizzaRateTable from '@/components/menu/PizzaRateTable.astro';
+import PizzaSizeSelector from '@/components/menu/PizzaSizeSelector.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import { menuCopy, pizzaSizes } from '@/data/menu';
+import { maxTwoPizzaSavings } from '@/data/menu/pizza-pricing';
+import { promotionsCopy } from '@/data/promotions';
+import type { PublishedMenuCategory, SizedMenuProduct } from '@/types/menu';
+import { formatPrice } from '@/utils/money';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  category: PublishedMenuCategory;
+}
+
+const { category } = Astro.props;
+const isTraditional = category.id === 'pizzas-tradicionales';
+const isSpecials = category.id === 'pizzas-especiales';
+const isCustomizable = category.id === 'personaliza-tu-pizza';
+const pizzaProducts = category.products.filter(
+  (product): product is SizedMenuProduct => product.kind === 'sized' && product.sizeGroup === 'pizza',
+);
+const letterLayout = !isTraditional && !isSpecials && !isCustomizable;
+const maxSavingsLabel = formatPrice(maxTwoPizzaSavings());
+---
+
+<Section
+  id={category.id}
+  class="scroll-mt-[8.75rem] lg:scroll-mt-[10.25rem]"
+  labelledBy={`${category.id}-titulo`}
+  spacing="normal"
+>
+  <Container>
+    <header class="max-w-[40rem]">
+      <h2 id={`${category.id}-titulo`} class="m-0">
+        {category.name}
+      </h2>
+      {
+        category.description && (
+          <p class="mt-4 mb-0 font-sans text-body-lg text-text-secondary">{category.description}</p>
+        )
+      }
+      {
+        category.note && (
+          <p class="mt-3 mb-0 font-sans text-small text-text-secondary">{category.note}</p>
+        )
+      }
+      {
+        isTraditional && (
+          <p class="mt-5 mb-0 font-sans text-small text-text-primary">
+            Promoción de dos pizzas tradicionales: ahorra hasta {maxSavingsLabel}.{' '}
+            <Button href={promotionsCopy.featuredActionHref} variant="text" size="sm">
+              Ver promoción
+            </Button>
+          </p>
+        )
+      }
+    </header>
+
+    {
+      isTraditional && (
+        <div class="pizza-menu mt-10" data-pizza-menu data-active-size="personal">
+          <PizzaSizeSelector sizes={pizzaSizes} defaultSizeId="personal" />
+          <PizzaRateTable
+            caption={menuCopy.traditionalPriceCaption}
+            individualLabel="Pizza tradicional"
+          />
+          <ul class="mt-12 mb-0 grid list-none gap-6 p-0 sm:grid-cols-2">
+            {category.products.map((product) => (
+              <li class="border-t border-border pt-6">
+                <MenuItem product={product} hidePrices />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      isSpecials && (
+        <div class="pizza-menu mt-10" data-pizza-menu data-active-size="personal">
+          <PizzaSizeSelector sizes={pizzaSizes} defaultSizeId="personal" />
+          <ul class="mt-10 mb-0 grid list-none gap-8 p-0">
+            {category.products.map((product) => (
+              <li class="border-t border-border pt-8 first:border-t-0 first:pt-0">
+                <MenuItem product={product} />
+              </li>
+            ))}
+          </ul>
+          <PizzaPriceTable products={pizzaProducts} />
+        </div>
+      )
+    }
+
+    {
+      isCustomizable && (
+        <div class="pizza-menu mt-10" data-pizza-menu data-active-size="personal">
+          <PizzaSizeSelector sizes={pizzaSizes} defaultSizeId="personal" />
+          <PizzaRateTable
+            caption={menuCopy.customizablePriceCaption}
+            individualLabel="Pizza personalizada"
+          />
+          <ul class="mt-12 mb-0 grid list-none gap-8 p-0">
+            {category.products.map((product) => (
+              <li class="border-t border-border pt-8">
+                <MenuItem product={product} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      letterLayout && (
+        <ul
+          class={cn(
+            'mt-10 mb-0 grid list-none gap-x-12 gap-y-8 p-0',
+            'lg:grid-cols-2',
+          )}
+        >
+          {category.products.map((product) => (
+            <li class="border-t border-border pt-8">
+              <MenuItem product={product} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Container>
+</Section>
+
+<style>
+  .pizza-menu[data-active-size] :global(.pizza-size-cell) {
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .pizza-menu[data-active-size='personal'] :global(.pizza-size-cell:not([data-size='personal'])),
+  .pizza-menu[data-active-size='mediana'] :global(.pizza-size-cell:not([data-size='mediana'])),
+  .pizza-menu[data-active-size='familiar'] :global(.pizza-size-cell:not([data-size='familiar'])),
+  .pizza-menu[data-active-size='super-familiar'] :global(.pizza-size-cell:not([data-size='super-familiar'])),
+  .pizza-menu[data-active-size='super-18'] :global(.pizza-size-cell:not([data-size='super-18'])) {
+    opacity: 0.55;
+  }
+
+  .pizza-menu[data-active-size='personal'] :global(.pizza-size-cell[data-size='personal']),
+  .pizza-menu[data-active-size='mediana'] :global(.pizza-size-cell[data-size='mediana']),
+  .pizza-menu[data-active-size='familiar'] :global(.pizza-size-cell[data-size='familiar']),
+  .pizza-menu[data-active-size='super-familiar'] :global(.pizza-size-cell[data-size='super-familiar']),
+  .pizza-menu[data-active-size='super-18'] :global(.pizza-size-cell[data-size='super-18']) {
+    color: var(--color-primary);
+    opacity: 1;
+  }
+</style>

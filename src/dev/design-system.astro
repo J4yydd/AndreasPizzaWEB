@@ -1,0 +1,388 @@
+---
+import {
+  ArrowRight,
+  ChefHat,
+  Clock,
+  Leaf,
+  MapPin,
+  Phone,
+  Plus,
+  Wheat,
+} from '@lucide/astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Divider from '@/components/ui/Divider.astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const colors = [
+  { name: 'Primary', token: '--color-primary', value: '#E5AD19', usage: 'Acciones, identidad, precios' },
+  { name: 'Primary Hover', token: '--color-primary-hover', value: '#F4C542', usage: 'Estado hover del acento' },
+  { name: 'On Primary', token: '--color-on-primary', value: '#080808', usage: 'Texto sobre dorado' },
+  { name: 'Background', token: '--color-background', value: '#080808', usage: 'Fondo principal (~60%)' },
+  { name: 'Surface', token: '--color-surface', value: '#121212', usage: 'Superficies secundarias (~20%)' },
+  { name: 'Surface Elevated', token: '--color-surface-elevated', value: '#1C1C1C', usage: 'Planos elevados' },
+  { name: 'Text Primary', token: '--color-text-primary', value: '#F5F1E8', usage: 'Texto principal (~12%)' },
+  { name: 'Text Secondary', token: '--color-text-secondary', value: '#A3A3A3', usage: 'Apoyo y descripciones' },
+  { name: 'Border', token: '--color-border', value: '#2A2A2A', usage: 'Separaciones discretas' },
+  { name: 'Disabled', token: '--color-disabled', value: '#6B6B6B', usage: 'Estados no disponibles' },
+];
+
+const typeScale = [
+  { name: 'Display', sample: 'Cocina de horno', className: 'font-display text-display font-semibold leading-display tracking-display' },
+  { name: 'H1', sample: 'Pizza y pasta artesanal', className: 'font-display text-h1 font-semibold leading-heading tracking-heading' },
+  { name: 'H2', sample: 'Una mesa para compartir', className: 'font-display text-h2 font-semibold leading-heading tracking-heading' },
+  { name: 'H3', sample: 'Ingredientes de temporada', className: 'font-display text-h3 font-semibold leading-h3' },
+  { name: 'Body Large', sample: 'Masa madurada, salsas lentas y un horno que marca el ritmo del servicio.', className: 'font-sans text-body-lg leading-body' },
+  { name: 'Body', sample: 'El menú se construye alrededor de recetas familiares, con un acento contemporáneo y una mesa cercana.', className: 'font-sans text-body leading-body' },
+  { name: 'Small', sample: 'Horario, ubicación y notas de servicio.', className: 'font-sans text-small leading-tight' },
+  { name: 'Caption', sample: 'Referencia de sistema · no es copy público', className: 'font-sans text-caption tracking-label text-text-secondary' },
+  { name: 'Script', sample: 'Al horno', className: 'font-script text-[2.5rem] leading-none text-primary' },
+];
+
+const spaces = [
+  { token: '--space-1', value: '4 px' },
+  { token: '--space-2', value: '8 px' },
+  { token: '--space-4', value: '16 px' },
+  { token: '--space-5', value: '20 px' },
+  { token: '--space-8', value: '32 px' },
+  { token: '--space-12', value: '48 px' },
+  { token: '--space-16', value: '64 px' },
+  { token: '--space-32', value: '128 px' },
+];
+
+const icons = [
+  { label: 'Cocina', Icon: ChefHat },
+  { label: 'Trigo', Icon: Wheat },
+  { label: 'Hierbas', Icon: Leaf },
+  { label: 'Horario', Icon: Clock },
+  { label: 'Ubicación', Icon: MapPin },
+  { label: 'Teléfono', Icon: Phone },
+];
+---
+
+<BaseLayout
+  title="Sistema de diseño"
+  description="Referencia visual interna de Dark Artisan Editorial para Andrea's Pizza & Pasta. No indexar."
+  noindex={true}
+  canonicalPath="/design-system"
+>
+  <Section spacing="spacious" labelledBy="ds-hero">
+    <Container>
+      <p class="m-0 font-sans text-caption font-medium tracking-label text-primary">
+        Solo desarrollo
+      </p>
+      <p
+        class="mt-4 mb-0 font-script text-[clamp(2.25rem,1.4rem+3vw,3.5rem)] leading-none text-primary"
+        aria-hidden="true"
+      >
+        Dark Artisan Editorial
+      </p>
+      <h1 id="ds-hero" class="mt-4 mb-0 text-display leading-display tracking-display">
+        Sistema de diseño
+      </h1>
+      <p class="mt-6 mb-0 max-w-[38rem] text-body-lg text-text-secondary">
+        Base visual para el sitio de Andrea's Pizza & Pasta: oscuro, artesanal y editorial.
+        Esta página no forma parte de la navegación pública ni del build de producción.
+      </p>
+      <nav aria-label="Secciones del sistema" class="mt-10">
+        <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-3 p-0 text-small">
+          <li><a href="#color">Color</a></li>
+          <li><a href="#tipografia">Tipografía</a></li>
+          <li><a href="#espaciado">Espaciado</a></li>
+          <li><a href="#botones">Botones</a></li>
+          <li><a href="#encabezados">Encabezados</a></li>
+          <li><a href="#separadores">Separadores</a></li>
+          <li><a href="#badges">Badges</a></li>
+          <li><a href="#iconografia">Iconografía</a></li>
+          <li><a href="#superficies">Superficies</a></li>
+          <li><a href="#movimiento">Movimiento</a></li>
+          <li><a href="#estados">Estados</a></li>
+        </ul>
+      </nav>
+    </Container>
+  </Section>
+
+  <Section id="color" background="surface" labelledBy="ds-color">
+    <Container>
+      <SectionHeading
+        id="ds-color"
+        kicker="Color"
+        title="Paleta cromática"
+        description="Negro dominante, superficies oscuras y un dorado reservado para acciones e identidad."
+      />
+      <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          colors.map((color) => (
+            <figure class="m-0">
+              <div
+                class="aspect-[4/3] border border-border"
+                style={`background-color: var(${color.token})`}
+              />
+              <figcaption class="mt-3">
+                <p class="m-0 font-sans text-small font-medium">{color.name}</p>
+                <p class="m-0 font-sans text-caption text-text-secondary">{color.value}</p>
+                <p class="m-0 font-sans text-caption text-text-secondary">{color.usage}</p>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="tipografia" labelledBy="ds-type">
+    <Container>
+      <SectionHeading
+        id="ds-type"
+        kicker="Tipografía"
+        title="Escala editorial"
+        description="Playfair Display para títulos, DM Sans para lectura y Great Vibes solo como gesto caligráfico."
+      />
+      <div class="mt-12 flex flex-col gap-10">
+        {
+          typeScale.map((item) => (
+            <div class="border-t border-border pt-6">
+              <p class="m-0 font-sans text-caption tracking-label text-text-secondary">
+                {item.name}
+              </p>
+              <p class:list={['mt-3 mb-0', item.className]}>{item.sample}</p>
+            </div>
+          ))
+        }
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="espaciado" background="surface" labelledBy="ds-space">
+    <Container>
+      <SectionHeading
+        id="ds-space"
+        kicker="Espaciado"
+        title="Escala de 4 y 8"
+        description="Gutter fluido de 20 a 64 px. Secciones de 64 a 128 px. Contenedores de 672, 1280 y 1440 px."
+      />
+      <div class="mt-12 flex flex-col gap-5">
+        {
+          spaces.map((item) => (
+            <div class="flex items-center gap-4">
+              <p class="m-0 w-36 shrink-0 font-sans text-caption text-text-secondary">
+                {item.token}
+              </p>
+              <div class="h-4 bg-primary" style={`width: var(${item.token})`} />
+              <p class="m-0 font-sans text-caption text-text-secondary">{item.value}</p>
+            </div>
+          ))
+        }
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="botones" labelledBy="ds-buttons">
+    <Container>
+      <SectionHeading
+        id="ds-buttons"
+        kicker="Acciones"
+        title="Botones y variantes"
+        description="El dorado se reserva para la acción principal. El resto permanece editorial y contenido."
+      />
+      <div class="mt-12 flex flex-col gap-10">
+        <div class="flex flex-wrap items-center gap-4">
+          <Button>Ver el menú</Button>
+          <Button variant="secondary">Conocer el restaurante</Button>
+          <Button variant="text">
+            Reservar una mesa
+            <ArrowRight size={16} stroke-width={1.75} aria-hidden="true" />
+          </Button>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <Button size="sm">Pequeño</Button>
+          <Button size="md">Mediano</Button>
+          <Button size="lg">Grande</Button>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <Button href="/menu">Enlace semántico</Button>
+          <Button disabled>No disponible</Button>
+          <Button variant="secondary" disabled>Secundario inactivo</Button>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="encabezados" background="surface" labelledBy="ds-headings">
+    <Container>
+      <SectionHeading
+        id="ds-headings"
+        kicker="Jerarquía"
+        title="Encabezados de sección"
+        description="Kicker, título, descripción y un detalle caligráfico opcional. Alineación izquierda o centrada."
+      />
+      <div class="mt-16 flex flex-col gap-16">
+        <SectionHeading
+          kicker="Cocina"
+          title="El horno como centro"
+          description="La carta se organiza alrededor de masas, salsas y un servicio pausado."
+          as="h3"
+        />
+        <SectionHeading
+          align="center"
+          script="Con sabor de casa"
+          kicker="Familia"
+          title="Una mesa amplia"
+          description="Composiciones centradas para momentos de marca, nunca para información crítica."
+          as="h3"
+        />
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="separadores" labelledBy="ds-dividers">
+    <Container width="narrow">
+      <SectionHeading
+        id="ds-dividers"
+        kicker="Ritmo"
+        title="Separadores"
+        description="Línea neutra para estructura. Trazo dorado corto para un acento de identidad."
+      />
+      <div class="mt-12 flex flex-col gap-10">
+        <Divider />
+        <Divider variant="gold" />
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="badges" background="surface" labelledBy="ds-badges">
+    <Container>
+      <SectionHeading
+        id="ds-badges"
+        kicker="Etiquetas"
+        title="Badges"
+        description="Esquinas contenidas. Sin pastillas flotantes ni exceso de labels."
+      />
+      <div class="mt-12 flex flex-wrap gap-3">
+        <Badge variant="gold">Recomendado</Badge>
+        <Badge>Pasta fresca</Badge>
+        <Badge variant="subtle">Edición de temporada</Badge>
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="iconografia" labelledBy="ds-icons">
+    <Container>
+      <SectionHeading
+        id="ds-icons"
+        kicker="Símbolos"
+        title="Iconografía"
+        description="Lucide con trazo fino. Siempre acompaña texto o un nombre accesible."
+      />
+      <ul class="mt-12 m-0 grid list-none grid-cols-2 gap-8 p-0 sm:grid-cols-3 lg:grid-cols-6">
+        {
+          icons.map(({ label, Icon }) => (
+            <li class="flex flex-col items-start gap-3">
+              <Icon size={22} stroke-width={1.5} aria-hidden="true" />
+              <span class="font-sans text-small text-text-secondary">{label}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-12 flex items-center gap-3">
+        <IconButton label="Añadir a favoritos">
+          <Plus size={18} stroke-width={1.75} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Ir al menú" href="/menu">
+          <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Acción no disponible" disabled>
+          <Plus size={18} stroke-width={1.75} aria-hidden="true" />
+        </IconButton>
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="superficies" background="elevated" labelledBy="ds-surfaces">
+    <Container>
+      <SectionHeading
+        id="ds-surfaces"
+        kicker="Planos"
+        title="Ejemplos de superficies"
+        description="Fondos planos, sin vidrio, sin degradados metálicos y sin sombras doradas."
+      />
+      <div class="mt-12 grid gap-px bg-border md:grid-cols-3">
+        <div class="bg-background px-8 py-12">
+          <p class="m-0 font-display text-h3">Background</p>
+          <p class="mt-3 mb-0 text-small text-text-secondary">#080808 · campo principal</p>
+        </div>
+        <div class="bg-surface px-8 py-12">
+          <p class="m-0 font-display text-h3">Surface</p>
+          <p class="mt-3 mb-0 text-small text-text-secondary">#121212 · bloque de contenido</p>
+        </div>
+        <div class="bg-surface-elevated px-8 py-12">
+          <p class="m-0 font-display text-h3">Elevated</p>
+          <p class="mt-3 mb-0 text-small text-text-secondary">#1C1C1C · plano próximo</p>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <Section id="movimiento" background="surface" labelledBy="ds-motion">
+    <Container>
+      <SectionHeading
+        id="ds-motion"
+        kicker="Ritmo"
+        title="Motion Tokens"
+        description="Duraciones, curvas y distancias reutilizables. Sin rebotes, sin elásticos y con respeto a prefers-reduced-motion."
+      />
+      <dl class="mt-12 mb-0 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Rápida · 150 ms</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">Color, subrayado, estados inmediatos</dd>
+        </div>
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Estándar · 250 ms</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">Botones, bordes, lightbox</dd>
+        </div>
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Lenta · 450 ms</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">Revelados y zoom fotográfico</dd>
+        </div>
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Editorial · 650 ms</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">Entrada del Hero</dd>
+        </div>
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Desplazamiento</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">12 px y 16 px</dd>
+        </div>
+        <div class="border-t border-border pt-5">
+          <dt class="font-sans text-small font-medium">Escalonado</dt>
+          <dd class="m-0 mt-1 font-sans text-caption text-text-secondary">50 ms y 80 ms</dd>
+        </div>
+      </dl>
+    </Container>
+  </Section>
+
+  <Section id="estados" labelledBy="ds-states">
+    <Container>
+      <SectionHeading
+        id="ds-states"
+        kicker="Interacción"
+        title="Estados interactivos"
+        description="Hover, foco visible y deshabilitado. Transiciones de 150, 250, 450 y 650 ms con curva editorial."
+      />
+      <div class="mt-12 flex flex-col gap-8">
+        <p class="m-0 max-w-[40rem] text-body text-text-secondary">
+          Recorre los controles con el teclado para comprobar el anillo de foco dorado.
+          El movimiento se reduce automáticamente si el sistema pide menos animación.
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <Button>Hover y foco</Button>
+          <Button variant="secondary">Borde al pasar</Button>
+          <a href="#color">Enlace editorial</a>
+        </div>
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>
